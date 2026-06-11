@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Register Profile - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container py-5 fade-in-up position-relative">
+    <!-- Background shape elements for premium aesthetics -->
+    <div class="floating-shapes">
+        <div class="shape-1"></div>
+        <div class="shape-2"></div>
+    </div>
+
+    <div class="row position-relative" style="z-index: 1;">
+        <div class="col-md-7 col-lg-5 mx-auto">
+            <div class="glass-card p-4 shadow-lg" style="border-color: rgba(var(--color-primary-rgb), 0.12);">
+                <div class="text-center mb-4">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white border border-4 shadow-sm mx-auto mb-3" style="width: 70px; height: 70px; font-size: 1.8rem; background: var(--color-primary-gradient); border-color: rgba(249, 115, 22, 0.25) !important;">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <h3 style="font-weight: 800; font-family: var(--font-title); letter-spacing: -0.04em;">Create Healthcare Account</h3>
+                    <p class="text-muted small">Register to book appointments and check symptoms</p>
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger border-0 small mb-3" role="alert" style="border-radius: 12px; background-color: rgba(239, 68, 68, 0.12); color: #ef4444;">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0"><i class="fa-solid fa-circle-xmark me-2"></i> {{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    {% for field in form %}
+                        {% if field.name in "username role email full_name password1 password2" %}
+                            <div class="mb-3">
+                                <label class="form-label fw-medium text-muted small" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="form-text text-muted" style="font-size: 0.75rem; line-height: 1.4;">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <div class="text-danger mt-1" style="font-size: 0.8rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <!-- Professional Doctor Fields (hidden by default) -->
+                    <div id="doctor-fields-wrapper" style="display: none;">
+                        <h5 class="mt-4 mb-3 border-bottom pb-2" style="font-family: var(--font-title); font-weight: 700; color: var(--color-secondary); border-color: var(--border-light) !important;">
+                            Professional Doctor Details
+                        </h5>
+                        {% for field in form %}
+                            {% if field.name not in "username role email full_name password1 password2" %}
+                                <div class="mb-3">
+                                    <label class="form-label fw-medium text-muted small" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}
+                                        <div class="form-text text-muted" style="font-size: 0.75rem; line-height: 1.4;">{{ field.help_text }}</div>
+                                    {% endif %}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger mt-1" style="font-size: 0.8rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary-gradient w-100 py-3 mt-3">
+                        <i class="fa-solid fa-circle-check me-1"></i> Register Account
+                    </button>
+                </form>
+                
+                <div class="text-center mt-4 pt-3 border-top" style="border-color: var(--border-light) !important;">
+                    <p class="text-muted mb-0 small">Already have an account? <a href="{% url 'login' %}" class="fw-bold text-decoration-none" style="color: var(--color-primary);">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const roleSelect = document.querySelector('select[name="role"]');
+    const docWrapper = document.getElementById('doctor-fields-wrapper');
+    if (roleSelect && docWrapper) {
+        function toggleDocFields() {
+            if (roleSelect.value === 'doctor') {
+                docWrapper.style.display = 'block';
+            } else {
+                docWrapper.style.display = 'none';
+            }
+        }
+        roleSelect.addEventListener('change', toggleDocFields);
+        toggleDocFields(); // run initially
+    }
+});
+</script>
+{% endblock %}

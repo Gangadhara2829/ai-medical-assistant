@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}System Diagnostics & Analytics - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0 fade-in-up position-relative">
+    <!-- Background shape elements for premium aesthetics -->
+    <div class="floating-shapes">
+        <div class="shape-1"></div>
+        <div class="shape-2"></div>
+    </div>
+
+    <!-- Telemetry Cards -->
+    <div class="row g-4 mb-4 position-relative" style="z-index: 1;">
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="text-muted small fw-semibold">Patient Profiles</span>
+                        <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: rgba(14, 165, 233, 0.12); color: #0ea5e9;">
+                            <i class="fa-solid fa-hospital-user fs-5"></i>
+                        </div>
+                    </div>
+                    <h2 class="fw-bold my-1 text-info" style="font-family: var(--font-title);">{{ patient_count }}</h2>
+                </div>
+                <p class="small text-muted mb-0 mt-2"><i class="fa-solid fa-arrow-up text-success me-1"></i> Active users registered</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="text-muted small fw-semibold">Affiliated Doctors</span>
+                        <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: rgba(16, 185, 129, 0.12); color: #10b981;">
+                            <i class="fa-solid fa-user-doctor fs-5"></i>
+                        </div>
+                    </div>
+                    <h2 class="fw-bold my-1 text-success" style="font-family: var(--font-title);">{{ doctor_count }}</h2>
+                </div>
+                <p class="small text-muted mb-0 mt-2"><i class="fa-solid fa-arrow-up text-success me-1"></i> Active providers listing</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="text-muted small fw-semibold">Consultations Logged</span>
+                        <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: rgba(245, 158, 11, 0.12); color: #f59e0b;">
+                            <i class="fa-solid fa-calendar-check fs-5"></i>
+                        </div>
+                    </div>
+                    <h2 class="fw-bold my-1 text-warning" style="font-family: var(--font-title);">{{ appointment_count }}</h2>
+                </div>
+                <p class="small text-muted mb-0 mt-2"><i class="fa-solid fa-notes-medical me-1"></i> Virtual & physical slots</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="text-muted small fw-semibold">Medicine Indexes</span>
+                        <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: rgba(239, 68, 68, 0.12); color: #ef4444;">
+                            <i class="fa-solid fa-capsules fs-5"></i>
+                        </div>
+                    </div>
+                    <h2 class="fw-bold my-1 text-danger" style="font-family: var(--font-title);">{{ medicine_count }}</h2>
+                </div>
+                <p class="small text-muted mb-0 mt-2"><i class="fa-solid fa-pills me-1"></i> Approved pharmacology</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts row 1: Appointments Trend & Disease frequencies -->
+    <div class="row g-4 mb-4 position-relative" style="z-index: 1;">
+        <div class="col-lg-8">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-bold mb-3" style="font-family: var(--font-title);">Consultations Traffic (Current Year)</h5>
+                <canvas id="monthlyAppointmentsChart" style="max-height: 320px;"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-bold mb-3" style="font-family: var(--font-title);">Disease Frequency Distributions</h5>
+                <canvas id="diseaseFrequencyChart" style="max-height: 320px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts row 2: User roles distribution & doctor specialty polar graphs -->
+    <div class="row g-4 mb-4 position-relative" style="z-index: 1;">
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-bold mb-3" style="font-family: var(--font-title);">Registrations by Roles</h5>
+                <canvas id="userRegistrationsChart" style="max-height: 320px;"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-bold mb-3" style="font-family: var(--font-title);">Specialist Provider Breakdown</h5>
+                <canvas id="doctorActivityChart" style="max-height: 320px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Server Telemetry Monitoring widget -->
+    <div class="glass-card p-4 mb-4 position-relative" style="z-index: 1;">
+        <h5 class="fw-bold mb-3" style="font-family: var(--font-title);"><i class="fa-solid fa-server me-2" style="color: var(--color-secondary);"></i>System Health Telemetry</h5>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <span class="text-muted small">CPU utilization</span>
+                <div class="progress my-2" style="background-color: var(--border-light); height: 6px; border-radius: 3px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: 28%; border-radius: 3px;"></div>
+                </div>
+                <span class="small">28% (Load Normal)</span>
+            </div>
+            <div class="col-md-3">
+                <span class="text-muted small">Memory allocation</span>
+                <div class="progress my-2" style="background-color: var(--border-light); height: 6px; border-radius: 3px;">
+                    <div class="progress-bar bg-info" role="progressbar" style="width: 44%; border-radius: 3px;"></div>
+                </div>
+                <span class="small">44% of 8.0 GB</span>
+            </div>
+            <div class="col-md-3">
+                <span class="text-muted small">MySQL Database connections</span>
+                <div class="progress my-2" style="background-color: var(--border-light); height: 6px; border-radius: 3px;">
+                    <div class="progress-bar bg-warning" role="progressbar" style="width: 15%; border-radius: 3px;"></div>
+                </div>
+                <span class="small">12 Active pools</span>
+            </div>
+            <div class="col-md-3">
+                <span class="text-muted small">ML predictor engine</span>
+                <div class="progress my-2" style="background-color: var(--border-light); height: 6px; border-radius: 3px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: 100%; border-radius: 3px;"></div>
+                </div>
+                <span class="small">Active (RF Online)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Doctor Approvals section -->
+    <div class="glass-card p-4 mb-4 position-relative" style="z-index: 1;">
+        <h5 class="fw-bold mb-3" style="font-family: var(--font-title);"><i class="fa-solid fa-user-doctor me-2" style="color: var(--color-primary);"></i>Pending Doctor Verifications</h5>
+        {% if pending_doctors %}
+            <div class="table-responsive">
+                <table class="table align-middle" style="color: var(--text-main);">
+                    <thead>
+                        <tr class="text-muted" style="border-bottom: 2px solid var(--border-light);">
+                            <th>Full Name</th>
+                            <th>License Number</th>
+                            <th>Credentials</th>
+                            <th>Hospital</th>
+                            <th>Fee</th>
+                            <th>Hours</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in pending_doctors %}
+                            <tr style="border-bottom: 1px solid var(--border-light);">
+                                <td class="fw-bold">{{ doc.name }} <br><span class="small text-muted">{{ doc.email }}</span></td>
+                                <td><code>{{ doc.license_number|default:"N/A" }}</code></td>
+                                <td>{{ doc.qualification }} ({{ doc.specialization }})<br><span class="small text-muted">{{ doc.experience }} years exp</span></td>
+                                <td>{{ doc.hospital }}</td>
+                                <td>${{ doc.consultation_fee }}</td>
+                                <td>{{ doc.available_time_start|time:"H:i" }} - {{ doc.available_time_end|time:"H:i" }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'approve_doctor' doc.id %}" class="btn btn-sm btn-success px-3 py-1.5" style="border-radius: 8px; font-weight: 600;">
+                                        <i class="fa-solid fa-user-check me-1"></i> Verify & Approve
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="fa-solid fa-clipboard-check fs-2 mb-2 opacity-25"></i>
+                <p class="small mb-0">No doctor accounts pending verification at this time.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Import dashboard_charts.js specifically -->
+<script src="{% static 'js/dashboard_charts.js' %}"></script>
+{% endblock %}

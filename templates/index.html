@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Healthcare Management Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0 fade-in-up position-relative">
+    <!-- Background shape elements for premium aesthetics -->
+    <div class="floating-shapes">
+        <div class="shape-1"></div>
+        <div class="shape-2"></div>
+    </div>
+
+    <!-- Hero Banner -->
+    <div class="glass-card p-5 mb-5 text-center overflow-hidden position-relative" style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.04) 0%, rgba(249, 115, 22, 0.04) 100%); border-color: rgba(var(--color-primary-rgb), 0.15);">
+        <div class="row align-items-center py-4 position-relative" style="z-index: 1;">
+            <div class="col-lg-8 mx-auto">
+                <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3" style="font-size: 0.9rem; font-weight: 600; letter-spacing: 0.05em;">INTELLIGENT MEDICAL SUITE</span>
+                <h1 class="display-4 mb-3" style="font-weight: 800; font-family: var(--font-title); letter-spacing: -0.04em; background: linear-gradient(135deg, var(--text-main) 30%, var(--color-primary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    AI-Powered Medical Assistant & Management
+                </h1>
+                <p class="lead text-muted mb-4 mx-auto" style="max-width: 650px; font-size: 1.1rem; line-height: 1.6;">
+                    Instantly check symptoms, run machine learning disease predictions, schedule telemedicine video consultations, search for prescription medicines, and consult our AI medical chatbot.
+                </p>
+                {% if not user.is_authenticated %}
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <a href="{% url 'register' %}" class="btn btn-primary-gradient px-4 py-3">
+                            <i class="fa-solid fa-user-plus me-1"></i> Register Profile
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-secondary px-4 py-3" style="border-radius: 12px; font-weight: 600; transition: var(--transition-smooth); border-color: var(--border-light); color: var(--text-main);">
+                            <i class="fa-solid fa-right-to-bracket me-1"></i> Login Account
+                        </a>
+                    </div>
+                {% else %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary-gradient px-5 py-3">
+                        <i class="fa-solid fa-hospital-user me-1"></i> Enter Dashboard Portal
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Features Grid -->
+    <h3 class="mb-4" style="font-weight: 800; font-family: var(--font-title); letter-spacing: -0.03em;">Platform Capabilities</h3>
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between hover-lift">
+                <div>
+                    <div class="rounded-3 p-3 d-flex align-items-center justify-content-center mb-4" style="width: 54px; height: 54px; background-color: rgba(6, 182, 212, 0.12); color: #06b6d4;">
+                        <i class="fa-solid fa-brain fs-3"></i>
+                    </div>
+                    <h5 style="font-weight: 700; font-family: var(--font-title); margin-bottom: 0.75rem;">AI Disease Prediction</h5>
+                    <p class="text-muted small mb-0" style="line-height: 1.6;">
+                        Toggle checkboxes or use voice command dictation to run Logistic Regression, Random Forest, and Decision Tree predictors. Check confidence scores instantly.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between hover-lift">
+                <div>
+                    <div class="rounded-3 p-3 d-flex align-items-center justify-content-center mb-4" style="width: 54px; height: 54px; background-color: rgba(16, 185, 129, 0.12); color: #10b981;">
+                        <i class="fa-solid fa-video fs-3"></i>
+                    </div>
+                    <h5 style="font-weight: 700; font-family: var(--font-title); margin-bottom: 0.75rem;">Telemedicine Video</h5>
+                    <p class="text-muted small mb-0" style="line-height: 1.6;">
+                        Consult doctors from home. Integrated WebRTC Web Rooms are automatically generated for approved appointments.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between hover-lift">
+                <div>
+                    <div class="rounded-3 p-3 d-flex align-items-center justify-content-center mb-4" style="width: 54px; height: 54px; background-color: rgba(245, 158, 11, 0.12); color: #f59e0b;">
+                        <i class="fa-solid fa-robot fs-3"></i>
+                    </div>
+                    <h5 style="font-weight: 700; font-family: var(--font-title); margin-bottom: 0.75rem;">AI Medical Chatbot</h5>
+                    <p class="text-muted small mb-0" style="line-height: 1.6;">
+                        Interact with conversational AI helpers to ask health-related questions, explain drug usage, or analyze symptoms offline/online.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technical Specs Block -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h5 class="mb-4" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-circle-check text-success me-2"></i>Security Protocols</h5>
+                <ul class="list-unstyled text-muted d-flex flex-column gap-3 mb-0" style="font-size: 0.95rem;">
+                    <li class="d-flex align-items-start gap-2">
+                        <i class="fa-solid fa-shield-halved text-info mt-1"></i>
+                        <span>Role-Based Access Control (Admin, Doctor, Patient)</span>
+                    </li>
+                    <li class="d-flex align-items-start gap-2">
+                        <i class="fa-solid fa-shield-halved text-info mt-1"></i>
+                        <span>XSS, CSRF, and SQL Injection mitigations in Django</span>
+                    </li>
+                    <li class="d-flex align-items-start gap-2">
+                        <i class="fa-solid fa-shield-halved text-info mt-1"></i>
+                        <span>Secure PDF report file parsing & storage</span>
+                    </li>
+                    <li class="d-flex align-items-start gap-2">
+                        <i class="fa-solid fa-shield-halved text-info mt-1"></i>
+                        <span>JWT Bearer token bindings for secure REST APIs</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h5 class="mb-4" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-laptop-code text-info me-2"></i>Stack Integrations</h5>
+                <p class="text-muted" style="font-size: 0.95rem; line-height: 1.75;">
+                    This platform integrates <strong>Django REST Framework</strong> with <strong>Scikit-Learn</strong> for machine learning inference, <strong>Pandas & NumPy</strong> for synthetic healthcare datasets, <strong>Chart.js</strong> for analytics visualizations, and <strong>ReportLab</strong> for PDF prescription generation.
+                </p>
+                <div class="mt-4 pt-2 d-flex gap-3 flex-wrap">
+                    <span class="badge bg-secondary-subtle text-secondary py-2 px-3 rounded-pill" style="font-weight: 500;">Django 5.0</span>
+                    <span class="badge bg-secondary-subtle text-secondary py-2 px-3 rounded-pill" style="font-weight: 500;">Scikit-Learn</span>
+                    <span class="badge bg-secondary-subtle text-secondary py-2 px-3 rounded-pill" style="font-weight: 500;">Chart.js</span>
+                    <span class="badge bg-secondary-subtle text-secondary py-2 px-3 rounded-pill" style="font-weight: 500;">ReportLab</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

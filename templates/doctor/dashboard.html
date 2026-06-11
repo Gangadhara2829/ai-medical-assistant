@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard Portal - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    {% if not doctor.is_approved %}
+        <!-- Verification banner -->
+        <div class="glass-card p-5 text-center my-4 fade-in-up" style="border-color: rgba(249, 115, 22, 0.2) !important;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center text-white border border-4 shadow-sm mx-auto mb-4" style="width: 80px; height: 80px; font-size: 2.2rem; background: var(--color-primary-gradient); border-color: rgba(249, 115, 22, 0.15) !important;">
+                <i class="fa-solid fa-user-clock"></i>
+            </div>
+            <h3 style="font-family: var(--font-title); font-weight: 800; letter-spacing: -0.03em; color: var(--color-primary);">Account Verification Pending</h3>
+            <p class="text-muted mx-auto mb-4" style="max-width: 550px; line-height: 1.6; font-size: 1.05rem;">
+                Hello Dr. <strong>{{ doctor.name }}</strong>, your professional registration credentials (License: <code>{{ doctor.license_number|default:"N/A" }}</code>) are currently being reviewed by the clinic administration.
+            </p>
+            <p class="small text-muted mb-0 mx-auto" style="max-width: 500px;">
+                You will receive full access to telemedicine consultation links, prescribing rooms, and patient scheduling as soon as verification is complete.
+            </p>
+        </div>
+    {% else %}
+        <!-- Quick Statistics Header row -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="glass-card p-4 text-center">
+                    <h6 class="text-muted fw-semibold">Consultation Tariff</h6>
+                    <h2 class="text-success fw-bold my-2" style="font-family: var(--font-title);">${{ doctor.consultation_fee }}</h2>
+                    <p class="small text-muted mb-0">Base charge per appointment slot</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card p-4 text-center">
+                    <h6 class="text-muted fw-semibold">Weekly Availability</h6>
+                    <h5 class="text-info fw-bold my-2" style="font-family: var(--font-title); font-size: 1.6rem;">{{ doctor.available_time_start|time:"H:i" }} - {{ doctor.available_time_end|time:"H:i" }}</h5>
+                    <p class="small text-muted mb-0">{{ doctor.available_days }}</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card p-4 text-center">
+                    <h6 class="text-muted fw-semibold">Average Feedback Rating</h6>
+                    <h2 class="text-warning fw-bold my-2" style="font-family: var(--font-title);">{{ doctor.rating|default:"0.0" }}★</h2>
+                    <p class="small text-muted mb-0">Aggregated patient reviews score</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- LEFT: Pending Requests -->
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100">
+                    <h4 class="mb-4" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-bell text-warning me-2"></i>Pending Bookings</h4>
+                    
+                    <div class="d-flex flex-column gap-3">
+                        {% if pending_appointments %}
+                            {% for app in pending_appointments %}
+                                <div class="glass-card p-4 hover-lift" style="background-color: rgba(255, 255, 255, 0.02); border: 1.5px solid var(--border-light);">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <h5 class="fw-bold mb-0" style="font-family: var(--font-title);">{{ app.patient.full_name }}</h5>
+                                        <span class="badge bg-warning-subtle text-warning py-1.5 px-2.5 rounded-3" style="font-weight: 600;">Pending Review</span>
+                                    </div>
+                                    <p class="small text-muted mb-1"><i class="fa-solid fa-calendar me-1"></i> {{ app.appointment_date }} @ {{ app.appointment_time }}</p>
+                                    <p class="small text-muted mb-3"><b>Remarks:</b> {{ app.remarks|default:"No remarks provided." }}</p>
+                                    
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'update_appointment_status' app.id 'approve' %}" class="btn btn-sm btn-success px-4 py-2" style="border-radius: 8px; font-weight: 600;">
+                                            <i class="fa-solid fa-check me-1"></i> Approve
+                                        </a>
+                                        <a href="{% url 'update_appointment_status' app.id 'reject' %}" class="btn btn-sm btn-outline-danger px-4 py-2" style="border-radius: 8px; font-weight: 600;">
+                                            <i class="fa-solid fa-xmark me-1"></i> Reject
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="fa-regular fa-bell-slash fs-2 mb-3 opacity-25"></i>
+                                <p class="small">No pending appointment requests at this time.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Upcoming Approved Schedules -->
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100">
+                    <h4 class="mb-4" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-calendar-check text-success me-2"></i>Upcoming Consultations</h4>
+                    
+                    <div class="d-flex flex-column gap-3">
+                        {% if upcoming_appointments %}
+                            {% for app in upcoming_appointments %}
+                                <div class="glass-card p-4 hover-lift" style="background-color: rgba(255, 255, 255, 0.02); border: 1.5px solid var(--border-light);">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h5 class="fw-bold mb-0" style="font-family: var(--font-title);">{{ app.patient.full_name }}</h5>
+                                            <p class="small text-muted mb-0">Age/Gender: {{ app.patient.age|default:"N/A" }} / {{ app.patient.get_gender_display|default:"N/A" }}</p>
+                                        </div>
+                                        <span class="badge bg-success-subtle text-success py-1.5 px-2.5 rounded-3" style="font-weight: 600;">Approved</span>
+                                    </div>
+                                    <p class="small text-muted mb-3"><i class="fa-solid fa-calendar me-1"></i> {{ app.appointment_date }} @ {{ app.appointment_time }}</p>
+                                    
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'telemedicine_consultation' app.id %}" class="btn btn-sm btn-info text-white px-4 py-2" style="border-radius: 8px; font-weight: 600;">
+                                            <i class="fa-solid fa-video me-1"></i> Start Call
+                                        </a>
+                                        <a href="{% url 'add_prescription' app.id %}" class="btn btn-sm btn-primary-gradient px-4 py-2" style="border-radius: 8px;">
+                                            <i class="fa-solid fa-pen-clip me-1"></i> Write Prescription
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="fa-regular fa-calendar-minus fs-2 mb-3 opacity-25"></i>
+                                <p class="small">No approved consultations scheduled. Patient appointments will display here once approved.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

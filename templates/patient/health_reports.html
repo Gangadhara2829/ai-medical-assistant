@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Upload Health Reports & PDF Scanner - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="row g-4">
+        <!-- PDF Upload Form -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <h3 class="mb-3" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-cloud-arrow-up text-primary me-2"></i>Medical Report Scanner</h3>
+                <p class="text-muted mb-4">Upload clinical blood tests, diagnostic records, or scan charts in PDF format. Our AI models will parse the document text and evaluate key values.</p>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-main small mb-2">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text text-muted" style="font-size: 0.8rem;">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger mt-1" style="font-size: 0.85rem;">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-primary-gradient w-100 py-3 mt-3">
+                        <i class="fa-solid fa-microscope me-2"></i> Upload and Analyze Report
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Scanning History & Summaries -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4 h-100">
+                <h3 class="mb-4" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-square-poll-vertical text-success me-2"></i>Analysis History</h3>
+                
+                <div class="d-flex flex-column gap-3">
+                    {% if reports %}
+                        {% for report in reports %}
+                            <div class="glass-card p-4 hover-lift" style="background-color: rgba(255, 255, 255, 0.02); border: 1.5px solid var(--border-light);">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="fw-bold mb-0 text-main" style="font-family: var(--font-title);">{{ report.report_name }}</h5>
+                                    <span class="small text-muted fw-semibold">{{ report.uploaded_at|date:"M d, Y" }}</span>
+                                </div>
+                                <p class="small text-muted mb-3">
+                                    <i class="fa-solid fa-file-pdf text-danger me-1"></i> 
+                                    <a href="{{ report.report_file.url }}" target="_blank" class="text-info text-decoration-none fw-bold" style="color: var(--color-secondary) !important;">Open Original Document</a>
+                                </p>
+                                
+                                <div class="border-top border-secondary-subtle mt-3 pt-3" style="border-color: var(--border-light) !important;">
+                                    <h6 class="text-info mb-2" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-robot me-1"></i>AI Interpretation Summary</h6>
+                                    
+                                    <!-- Dynamic text container parsing HTML/Markdown linebreaks -->
+                                    <div class="p-3 border rounded-3 text-main small" style="background-color: rgba(11, 15, 25, 0.04) !important; border-color: var(--border-light) !important; max-height: 250px; overflow-y: auto; line-height: 1.6;">
+                                        {{ report.ai_summary|linebreaksbr|default:"AI review pending or unavailable." }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-file-medical-flag fs-1 mb-3 opacity-25"></i>
+                            <p class="small">No health reports uploaded yet. Upload files on the left panel to begin scanning.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

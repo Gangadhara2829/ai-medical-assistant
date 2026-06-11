@@ -1,0 +1,5 @@
+Model Evaluation Summary
+========================
+logistic_regression: 77.67%
+random_forest: 77.00%
+decision_tree: 76.00%

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}My Profile - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0 fade-in-up position-relative">
+    <!-- Background shape elements for premium aesthetics -->
+    <div class="floating-shapes">
+        <div class="shape-1"></div>
+        <div class="shape-2"></div>
+    </div>
+
+    <div class="row g-4 position-relative" style="z-index: 1;">
+        <!-- Profile summary card -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 text-center h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="position-relative d-inline-block mb-4">
+                        {% if role == 'patient' and p_form.instance.profile_photo_base64 %}
+                            <img src="data:image/png;base64,{{ p_form.instance.profile_photo_base64 }}" class="rounded-circle border border-4 shadow-sm" style="width: 150px; height: 150px; object-fit: cover; border-color: var(--color-secondary) !important;" alt="Profile photo">
+                        {% elif role == 'patient' and p_form.instance.profile_photo %}
+                            <img src="{{ p_form.instance.profile_photo.url }}" class="rounded-circle border border-4 shadow-sm" style="width: 150px; height: 150px; object-fit: cover; border-color: var(--color-secondary) !important;" alt="Profile photo">
+                        {% else %}
+                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white border border-4 shadow-sm mx-auto" style="width: 150px; height: 150px; font-size: 3.5rem; background: var(--color-secondary-gradient); border-color: var(--color-secondary) !important;">
+                                {% if role == 'doctor' %}
+                                    <i class="fa-solid fa-user-doctor"></i>
+                                {% elif role == 'admin' %}
+                                    <i class="fa-solid fa-user-shield"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-user"></i>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <h3 style="font-weight: 800; font-family: var(--font-title); letter-spacing: -0.03em;">{{ user.get_full_name|default:user.username }}</h3>
+                    <p class="text-muted mb-3"><i class="fa-solid fa-envelope me-1"></i> {{ user.email }}</p>
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill" style="font-weight: 600;">{{ role|capfirst }} Account</span>
+                </div>
+                
+                {% if role == 'patient' %}
+                    <div class="mt-4 pt-3 border-top" style="border-color: var(--border-light) !important;">
+                        <h6 class="text-start mb-3" style="font-weight: 700; font-family: var(--font-title); color: var(--color-primary);">Diagnostic Overview</h6>
+                        <div class="d-flex justify-content-between align-items-center text-muted mb-2" style="font-size: 0.95rem;">
+                            <span>Age</span>
+                            <span class="fw-semibold text-main">{{ p_form.instance.age|default:"N/A" }} yrs</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center text-muted mb-2" style="font-size: 0.95rem;">
+                            <span>Blood Group</span>
+                            <span class="badge bg-danger-subtle text-danger px-2.5 py-1 rounded-3" style="font-weight: 600;">{{ p_form.instance.blood_group|default:"N/A" }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.95rem;">
+                            <span>Health Risk Index</span>
+                            <span class="fw-bold" style="color: var(--color-secondary);">{{ p_form.instance.health_risk_score }}/100</span>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Profile update forms card -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4 h-100">
+                <h4 class="mb-4" style="font-weight: 800; font-family: var(--font-title); letter-spacing: -0.03em;">Edit Profile Parameters</h4>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <h5 class="mb-3 border-bottom pb-2" style="font-weight: 700; font-family: var(--font-title); color: var(--color-secondary); border-color: var(--border-light) !important;">General Login Settings</h5>
+                    <div class="row g-3 mb-4">
+                        {% for field in u_form %}
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <h5 class="mb-3 border-bottom pb-2" style="font-weight: 700; font-family: var(--font-title); color: var(--color-secondary); border-color: var(--border-light) !important;">Clinical Profile Metrics</h5>
+                    <div class="row g-3 mb-4">
+                        {% if role == 'patient' %}
+                            {% for field in p_form %}
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+                        {% elif role == 'doctor' %}
+                            {% for field in d_form %}
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.name == 'signature_image' and d_form.instance.signature_base64 %}
+                                        <div class="mt-2 p-2 rounded border border-secondary-subtle" style="background-color: var(--border-light); max-width: 250px;">
+                                            <span class="small text-muted d-block mb-1">Current Signature:</span>
+                                            <img src="data:image/png;base64,{{ d_form.instance.signature_base64 }}" alt="Doctor Signature" class="img-fluid bg-white p-2" style="max-height: 80px; border-radius: 4px; border: 1px solid var(--border-light);">
+                                        </div>
+                                    {% elif field.name == 'signature_image' and d_form.instance.signature_image %}
+                                        <div class="mt-2 p-2 rounded border border-secondary-subtle" style="background-color: var(--border-light); max-width: 250px;">
+                                            <span class="small text-muted d-block mb-1">Current Signature:</span>
+                                            <img src="{{ d_form.instance.signature_image.url }}" alt="Doctor Signature" class="img-fluid bg-white p-2" style="max-height: 80px; border-radius: 4px; border: 1px solid var(--border-light);">
+                                        </div>
+                                    {% endif %}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary-gradient px-4 py-2 mt-2">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Save Profile Updates
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

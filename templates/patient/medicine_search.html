@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Medicine Search Database - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="glass-card p-4 mb-4">
+        <h3 class="mb-2" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-pills text-warning me-2"></i>Medicine Information Database</h3>
+        <p class="text-muted mb-4">Search for prescription details, drug usages, dosage instructions, and known side effects.</p>
+        
+        <form method="GET" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ query }}" class="form-control py-3" placeholder="Search by medicine name, manufacturer, or treatment keywords...">
+            <button type="submit" class="btn btn-primary-gradient px-4 py-3"><i class="fa-solid fa-magnifying-glass me-1"></i> Search</button>
+        </form>
+    </div>
+
+    <!-- Medicines results list -->
+    <div class="row g-4">
+        {% if medicines %}
+            {% for med in medicines %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="fw-bold mb-0 text-main" style="font-family: var(--font-title);">{{ med.medicine_name }}</h5>
+                            <span class="badge bg-warning-subtle text-warning py-1.5 px-2.5 rounded-3" style="font-size: 0.8rem; font-weight: 600;">
+                                {{ med.dosage }}
+                            </span>
+                        </div>
+                        <p class="small text-teal-400 mb-2" style="color: #0ea5e9; font-weight: 600;"><b>Manufacturer:</b> {{ med.manufacturer }}</p>
+                        <p class="small text-muted mb-3 flex-grow-1"><b>Usage:</b> {{ med.usage|truncatechars:120 }}</p>
+                        
+                        <!-- Toggle details button -->
+                        <button class="btn btn-sm btn-outline-secondary w-100 py-2.5 mt-auto" style="border-radius: 8px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#medModal{{ med.id }}">
+                            View Details & Safety
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="fa-solid fa-circle-exclamation fs-1 text-muted mb-3 opacity-25"></i>
+                <p class="text-muted">No medicines found matching your query. Please register new medication listings in system admin.</p>
+            </div>
+        {% endif %}
+</div>
+{% endblock %}
+
+{% block modals %}
+    <!-- Modals (Rendered outside the grid to prevent Z-index stacking/backdrop positioning bugs in browsers) -->
+    {% if medicines %}
+        {% for med in medicines %}
+            <div class="modal fade" id="medModal{{ med.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-glass shadow-lg" style="border-radius: var(--border-radius-lg); background: var(--bg-card); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); color: var(--text-main);">
+                        <div class="modal-header border-secondary-subtle" style="border-color: var(--border-light) !important;">
+                            <h5 class="modal-title fw-bold text-main" style="font-family: var(--font-title); font-size: 1.3rem;">{{ med.medicine_name }}</h5>
+                            <button type="button" class="btn-close" style="filter: var(--bs-theme-close-btn-filter);" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            <h6 class="text-info mb-1" style="font-weight: 700; font-family: var(--font-title);">Standard Usage & Instructions</h6>
+                            <p class="text-muted small mb-3">{{ med.usage }}</p>
+                            
+                            <h6 class="text-danger mb-1" style="font-weight: 700; font-family: var(--font-title);">Potential Side Effects</h6>
+                            <p class="text-muted small mb-3">{{ med.side_effects|default:"None reported under normal administration." }}</p>
+                            
+                            <h6 class="text-warning mb-1" style="font-weight: 700; font-family: var(--font-title);">Safety Precautions</h6>
+                            <p class="text-muted small mb-0">{{ med.precautions|default:"Consult a physician before administration." }}</p>
+                        </div>
+                        <div class="modal-footer border-secondary-subtle" style="border-color: var(--border-light) !important;">
+                            <button type="button" class="btn btn-secondary px-4 py-2" style="border-radius: 8px; font-weight: 600;" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

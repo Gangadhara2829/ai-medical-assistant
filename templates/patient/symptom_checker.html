@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}AI Symptom Checker & Disease Predictor - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="row g-4">
+        
+        <!-- Input Form Column -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h3 class="mb-2" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-calculator text-info me-2"></i>Diagnostic Symptom Selector</h3>
+                <p class="text-muted mb-4">Select symptoms you are currently experiencing, or click the Microphone button to dictate them aloud.</p>
+                
+                <!-- Voice Input Helper Widget -->
+                <div class="glass-card p-3 mb-4 d-flex align-items-center gap-3" style="background-color: rgba(255, 255, 255, 0.02);" id="voice-card-container">
+                    <div class="mic-radar-container" id="mic-animation-container">
+                        <div class="mic-radar-ripple"></div>
+                        <button type="button" id="start-voice-input" class="btn btn-primary-gradient rounded-circle d-flex align-items-center justify-content-center position-relative" style="width: 55px; height: 55px; flex-shrink: 0; box-shadow: none; z-index: 2;">
+                            <i class="fa-solid fa-microphone fs-4"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <h6 class="mb-1" style="font-weight: 700; font-family: var(--font-title);">Dictate Symptoms</h6>
+                        <p id="voice-status-indicator" class="small text-muted mb-0">Click the microphone and say e.g., "I have a fever and cough".</p>
+                    </div>
+                </div>
+
+                <form method="POST" id="symptoms-form">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <!-- Binary Checkboxes for the 10 symptoms -->
+                        {% for sym in s_list %}
+                        <div class="col-md-6">
+                            <div class="selectable-check-card" id="card_{{ sym.id }}" onclick="toggleSymptomCard('{{ sym.id }}')">
+                                <div class="form-check form-switch m-0 p-0 d-flex align-items-center w-100 justify-content-between">
+                                    <label class="form-check-label fw-bold text-main" style="cursor: pointer;" for="symptom_{{ sym.id }}">
+                                        {{ sym.name }}
+                                    </label>
+                                    <input class="form-check-input m-0" style="cursor: pointer;" type="checkbox" role="switch" name="{{ sym.id }}" id="symptom_{{ sym.id }}" onclick="event.stopPropagation(); syncCardActive('{{ sym.id }}')">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary-gradient w-100 py-3 mt-4">Run ML Diagnostic Predictor</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Diagnostic Prediction Results Column -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h3 class="mb-3" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-circle-nodes text-success me-2"></i>Analysis Predictions</h3>
+                
+                {% if predictions %}
+                    <p class="text-muted mb-4">Here are the top three matching diseases computed by the Random Forest diagnostic model based on your input symptoms.</p>
+                    
+                    <div class="d-flex flex-column gap-4">
+                        {% for pred in predictions %}
+                        <div class="glass-card p-4 border-start border-5 border-info" style="background-color: rgba(255, 255, 255, 0.015);">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="fw-bold mb-0 text-main">{{ pred.disease }}</h5>
+                                <span class="badge {% if pred.confidence > 70 %}bg-danger{% elif pred.confidence > 45 %}bg-warning{% else %}bg-success{% endif %} fs-6 px-3 py-1">
+                                    {{ pred.confidence }}% Confidence
+                                </span>
+                            </div>
+                            
+                            <!-- Confidence progress bar -->
+                            <div class="progress mb-3" style="height: 8px; border-radius: 4px; background-color: var(--border-light) !important;">
+                                <div class="progress-bar bg-info" role="progressbar" style="width: {{ pred.confidence }}%; border-radius: 4px;"></div>
+                            </div>
+                            
+                            <p class="small text-muted mb-2"><b>Description:</b> {{ pred.description }}</p>
+                            <p class="small text-muted mb-2"><b>Precaution Guidelines:</b> {{ pred.precautions }}</p>
+                            <p class="small text-muted mb-0"><b>Suggested Treatment:</b> {{ pred.treatment }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="alert alert-warning mt-4 border-0 small" role="alert" style="border-radius: 12px;">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i><b>Disclaimer:</b> Predictions are generated using machine learning engines and synthetic databases for educational reference. If you are experiencing critical symptoms (such as severe Chest Pain or Breathing Difficulty), trigger an Emergency Alert or book a physical Doctor appointment immediately.
+                    </div>
+                    
+                {% else %}
+                    <div class="text-center py-5 my-5 text-muted">
+                        <i class="fa-solid fa-chart-line fs-1 mb-3 opacity-25"></i>
+                        <p>No diagnostics processed yet. Choose symptoms on the left panels and submit to predict matching clinical conditions.</p>
+                    </div>
+                {% endif %}
+                
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Interactive switches sync style
+    function toggleSymptomCard(id) {
+        const checkbox = document.getElementById('symptom_' + id);
+        checkbox.checked = !checkbox.checked;
+        syncCardActive(id);
+    }
+
+    function syncCardActive(id) {
+        const checkbox = document.getElementById('symptom_' + id);
+        const card = document.getElementById('card_' + id);
+        if (checkbox.checked) {
+            card.classList.add('active');
+        } else {
+            card.classList.remove('active');
+        }
+    }
+
+    // Initialize state on page load
+    document.addEventListener("DOMContentLoaded", function () {
+        const symptoms = [
+            "fever", "cough", "headache", "fatigue", "vomiting",
+            "chest_pain", "body_pain", "sore_throat", "breathing_difficulty", "stomach_pain"
+        ];
+        symptoms.forEach(id => {
+            syncCardActive(id);
+        });
+    });
+</script>
+<!-- Import voice_symptoms.js specifically with cache breaker -->
+<script src="{% static 'js/voice_symptoms.js' %}?v=1.2"></script>
+{% endblock %}

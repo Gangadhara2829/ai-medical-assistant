@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}Write Prescription - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Input Form Column -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="mb-0" style="font-weight: 700;"><i class="fa-solid fa-file-signature text-info me-2"></i>New Prescription Rx</h3>
+                    <a href="{% url 'doctor_dashboard' %}" class="btn btn-sm btn-outline-secondary px-3" style="border-radius: 8px;">Cancel</a>
+                </div>
+
+                <!-- Prescription Form -->
+                <form method="POST" id="prescription-form" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Pre-filled appointment read-only selection -->
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Appointment Booking</label>
+                        {{ form.appointment }}
+                        <div class="form-text text-muted">Links this prescription to the specific schedule request.</div>
+                    </div>
+
+                    <!-- Hidden/Serialized Medicines Input -->
+                    <div class="mb-3 d-none">
+                        <label class="form-label fw-medium">Medicines (JSON)</label>
+                        {{ form.medicines }}
+                    </div>
+
+                    <!-- Visual Medicine Builder UI -->
+                    <div class="glass-card p-3 mb-4" style="background-color: rgba(255, 255, 255, 0.02);">
+                        <h6 class="fw-bold text-teal-400 mb-3" style="color: #0ea5e9;">Dynamic Drug List Builder</h6>
+                        
+                        <!-- Inputs Grid -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-4">
+                                <input type="text" id="builder-name" class="form-control bg-slate-800 text-white border-slate-700 small" placeholder="Drug Name (e.g. Paracetamol)">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" id="builder-dosage" class="form-control bg-slate-800 text-white border-slate-700" placeholder="Dosage (500mg)">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" id="builder-freq" class="form-control bg-slate-800 text-white border-slate-700" placeholder="Freq (TID / Twice daily)">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="text" id="builder-dur" class="form-control bg-slate-800 text-white border-slate-700" placeholder="Duration (5d)">
+                            </div>
+                        </div>
+                        <button type="button" id="add-medicine-btn" class="btn btn-sm btn-outline-info px-3" style="border-radius: 6px;">
+                            <i class="fa-solid fa-plus me-1"></i> Add Medicine Item
+                        </button>
+
+                        <!-- Added medicines list -->
+                        <div class="table-responsive mt-3">
+                            <table class="table table-dark table-sm border-secondary mb-0" id="builder-table" style="--bs-table-bg: transparent; --bs-table-border-color: var(--border-light); font-size: 0.85rem;">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Dosage</th>
+                                        <th>Frequency</th>
+                                        <th>Duration</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="builder-list">
+                                    <!-- Dynamic rows go here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Special Instructions / General Notes</label>
+                        {{ form.notes }}
+                        <div class="form-text text-muted">Add guidelines like dietary limits, follow-up weeks, bed rests, etc.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-gradient w-100 py-3 mt-3">Compile & Issue Prescription</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right side: Patient clinical context card -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <h4 class="mb-3" style="font-weight: 700;"><i class="fa-solid fa-clipboard-user text-success me-2"></i>Patient Clinical Sheet</h4>
+                <div class="d-flex flex-column gap-2 mb-4 border-bottom border-secondary-subtle pb-3" style="border-color: var(--border-light) !important;">
+                    <p class="mb-1"><b>Full Name:</b> {{ appointment.patient.full_name }}</p>
+                    <p class="mb-1"><b>Age / Gender:</b> {{ appointment.patient.age|default:"N/A" }} / {{ appointment.patient.get_gender_display|default:"N/A" }}</p>
+                    <p class="mb-1"><b>Blood Group:</b> {{ appointment.patient.blood_group|default:"N/A" }}</p>
+                    <p class="mb-1"><b>Risk Index:</b> {{ appointment.patient.health_risk_score }}/100</p>
+                    <p class="mb-0"><b>Emergency Contact:</b> {{ appointment.patient.emergency_contact_name }} ({{ appointment.patient.emergency_contact_phone }})</p>
+                </div>
+                
+                <h5 class="fw-bold text-info mb-3">Diagnostic History Logs</h5>
+                <div class="timeline" style="font-size: 0.85rem;">
+                    {% if appointment.patient.medical_histories.all %}
+                        {% for hist in appointment.patient.medical_histories.all %}
+                            <div class="timeline-item mb-3">
+                                <div class="timeline-date">{{ hist.created_at|date:"Y-m-d" }}</div>
+                                <h6 class="mb-0 fw-bold" style="font-size: 0.85rem;">{{ hist.disease }}</h6>
+                                <p class="text-muted mb-0">{{ hist.treatment }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted small">No diagnostic history log found for this patient.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const nameInput = document.getElementById("builder-name");
+        const doseInput = document.getElementById("builder-dosage");
+        const freqInput = document.getElementById("builder-freq");
+        const durInput = document.getElementById("builder-dur");
+        const addBtn = document.getElementById("add-medicine-btn");
+        const builderList = document.getElementById("builder-list");
+        const jsonTextarea = document.querySelector("#prescription-form textarea[name='medicines']");
+        
+        let medicines = [];
+
+        // Check if textarea already has values
+        try {
+            if (jsonTextarea.value) {
+                medicines = JSON.parse(jsonTextarea.value);
+                renderMedicines();
+            }
+        } catch(e) {}
+
+        const formEl = document.getElementById("prescription-form");
+        formEl.addEventListener("submit", function (e) {
+            if (medicines.length === 0) {
+                e.preventDefault();
+                alert("Please add at least one medicine to the prescription before issuing it.");
+            }
+        });
+
+        addBtn.addEventListener("click", function () {
+            const name = nameInput.value.trim();
+            const dosage = doseInput.value.trim();
+            const frequency = freqInput.value.trim();
+            const duration = durInput.value.trim();
+
+            if (!name) {
+                alert("Please input at least a medicine name.");
+                return;
+            }
+
+            medicines.push({ name, dosage, frequency, duration });
+            
+            // Reset fields
+            nameInput.value = "";
+            doseInput.value = "";
+            freqInput.value = "";
+            durInput.value = "";
+
+            updateTextarea();
+            renderMedicines();
+        });
+
+        window.removeMedicineItem = function (index) {
+            medicines.splice(index, 1);
+            updateTextarea();
+            renderMedicines();
+        };
+
+        function updateTextarea() {
+            jsonTextarea.value = JSON.stringify(medicines);
+        }
+
+        function renderMedicines() {
+            builderList.innerHTML = "";
+            medicines.forEach((med, idx) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><b>${med.name}</b></td>
+                    <td>${med.dosage || 'N/A'}</td>
+                    <td>${med.frequency || 'N/A'}</td>
+                    <td>${med.duration || 'N/A'}</td>
+                    <td><button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeMedicineItem(${idx})"><i class="fa-solid fa-trash-can"></i></button></td>
+                `;
+                builderList.appendChild(tr);
+            });
+        }
+    });
+</script>
+{% endblock %}

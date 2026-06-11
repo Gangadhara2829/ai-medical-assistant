@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Find Nearby Clinics & Hospitals - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="glass-card p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+            <div>
+                <h3 class="mb-1" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-map-location-dot text-info me-2"></i>Hospital & Medical Center Finder</h3>
+                <p class="text-muted mb-0">Locate emergency care centers, cardiology clinics, and general medicine hospitals near your location.</p>
+            </div>
+            <a href="tel:+12124236262" class="btn btn-danger px-4 py-2.5 mt-3 mt-md-0" style="border-radius: 10px; font-weight: 700;">
+                <i class="fa-solid fa-phone-flip me-2"></i> Call Emergency Hotline
+            </a>
+        </div>
+        
+        <!-- Interactive Leaflet Map Container -->
+        <div id="hospital-map" style="height: 520px; width: 100%; border-radius: var(--border-radius-lg); border: 1.5px solid var(--border-light); z-index: 1;"></div>
+        
+        <!-- Dynamic hospital list populated via JS -->
+        <div class="row mt-4 g-3" id="hospital-list-container">
+            <div class="col-md-4">
+                <div class="glass-card p-3.5 hover-lift" style="background-color: rgba(255, 255, 255, 0.02); border: 1.5px solid var(--border-light);">
+                    <h6 class="fw-bold mb-1" style="font-family: var(--font-title);"><i class="fa-solid fa-circle-notch fa-spin me-2 text-info"></i>Detecting Location</h6>
+                    <p class="small text-muted mb-0">Searching for hospitals and clinics near you...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

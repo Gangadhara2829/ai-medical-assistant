@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Patient Portal Dashboard - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="row g-4">
+        <!-- LEFT COLUMN: Patient Overview -->
+        <div class="col-lg-4">
+            <div class="d-flex flex-column gap-4">
+                
+                <!-- Emergency Notification Card -->
+                <div class="emergency-widget">
+                    <h5 class="fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i>Emergency Alert</h5>
+                    <p class="small opacity-75">Feeling extremely unwell? Click below to send an emergency alert directly to your emergency contact: <b>{{ patient.emergency_contact_name|default:"Not Configured" }}</b>.</p>
+                    <button id="trigger-emergency-alert" class="btn btn-light text-danger fw-bold w-100 py-2" style="border-radius: 10px;">
+                        Trigger Emergency Alert
+                    </button>
+                </div>
+                
+                <!-- Health Risk score gauge -->
+                <div class="glass-card p-4 text-center">
+                    <h5 class="fw-bold text-start mb-3">Health Risk Indicator</h5>
+                    <div class="progress-ring-container my-3">
+                        <!-- Custom CSS SVG circle -->
+                        <svg width="150" height="150">
+                            <circle cx="75" cy="75" r="65" stroke="var(--border-light)" stroke-width="12" fill="transparent" />
+                            <circle cx="75" cy="75" r="65" stroke="{% if risk_score < 30 %}#10b981{% elif risk_score < 60 %}#f59e0b{% else %}#ef4444{% endif %}" stroke-width="12" fill="transparent" 
+                                    stroke-dasharray="408.4" stroke-dashoffset="{{ dashoffset|default:300 }}" stroke-linecap="round" />
+                        </svg>
+                        <div class="progress-ring-text" style="color: {% if risk_score < 30 %}#10b981{% elif risk_score < 60 %}#f59e0b{% else %}#ef4444{% endif %};">
+                            {{ risk_score }}%
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0">Risk evaluation is computed using age, symptoms records, and medical logs.</p>
+                </div>
+                
+                <!-- Medical Timeline -->
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-4">Medical Logs Timeline</h5>
+                    {% if history %}
+                        <div class="timeline">
+                            {% for item in history %}
+                                <div class="timeline-item">
+                                    <div class="timeline-date">{{ item.created_at|date:"M d, Y" }}</div>
+                                    <h6 class="mb-1 fw-bold text-teal-400" style="color: #0ea5e9;">{{ item.disease }}</h6>
+                                    <p class="small text-muted mb-0">{{ item.treatment|truncatechars:60 }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="small text-muted text-center py-3 mb-0">No records found. Complete a symptom checker diagnosis or visit a doctor to update your timeline.</p>
+                    {% endif %}
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: User Portal & Quick Actions -->
+        <div class="col-lg-8">
+            <div class="d-flex flex-column gap-4">
+                
+                <!-- Dashboard Shortcuts Row -->
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-3" style="font-family: var(--font-title);">Virtual Assistant Tools</h5>
+                    <div class="row g-3">
+                        <div class="col-6 col-sm-3">
+                            <a href="{% url 'symptom_checker' %}" class="btn btn-outline-secondary w-100 py-3 text-center d-flex flex-column gap-2 hover-lift" style="border-radius: var(--border-radius-md); border: 1.5px solid var(--border-light); color: var(--text-main);">
+                                <i class="fa-solid fa-stethoscope fs-4 text-info"></i>
+                                <span class="small fw-bold">Check Symptoms</span>
+                            </a>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <a href="{% url 'book_appointment' %}" class="btn btn-outline-secondary w-100 py-3 text-center d-flex flex-column gap-2 hover-lift" style="border-radius: var(--border-radius-md); border: 1.5px solid var(--border-light); color: var(--text-main);">
+                                <i class="fa-regular fa-calendar-check fs-4 text-success"></i>
+                                <span class="small fw-bold">Book Doctor</span>
+                            </a>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <a href="{% url 'medicine_search' %}" class="btn btn-outline-secondary w-100 py-3 text-center d-flex flex-column gap-2 hover-lift" style="border-radius: var(--border-radius-md); border: 1.5px solid var(--border-light); color: var(--text-main);">
+                                <i class="fa-solid fa-pills fs-4 text-warning"></i>
+                                <span class="small fw-bold">Medicines</span>
+                            </a>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <a href="{% url 'health_reports' %}" class="btn btn-outline-secondary w-100 py-3 text-center d-flex flex-column gap-2 hover-lift" style="border-radius: var(--border-radius-md); border: 1.5px solid var(--border-light); color: var(--text-main);">
+                                <i class="fa-solid fa-file-medical fs-4 text-primary"></i>
+                                <span class="small fw-bold">PDF Reports</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chatbot Widget Integration -->
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-3" style="font-family: var(--font-title);"><i class="fa-solid fa-robot text-info me-2"></i>AI Medical Chatbot</h5>
+                    <div class="chat-container">
+                        <div id="chat-history" class="chat-history">
+                            <div class="chat-message message-bot">
+                                Hello! I'm Antigravity AI, your personal healthcare chatbot. Ask me about symptoms, diagnoses, or prescriptions.
+                            </div>
+                        </div>
+                        <div class="p-3 border-top border-secondary-subtle d-flex gap-2" style="border-color: var(--border-light) !important;">
+                            <input id="chat-input" type="text" class="form-control" placeholder="Type symptom details or medication queries...">
+                            <button id="chat-send" class="btn btn-primary-gradient px-4"><i class="fa-solid fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointments Card -->
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-3" style="font-family: var(--font-title);">Pending & Approved Consultations</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover border-secondary alignment-middle" style="--bs-table-bg: transparent; --bs-table-border-color: var(--border-light); --bs-table-color: var(--text-main); --bs-table-hover-color: var(--text-main);">
+                            <thead>
+                                <tr style="color: var(--text-muted);">
+                                    <th class="border-bottom-2">Doctor</th>
+                                    <th class="border-bottom-2">Date</th>
+                                    <th class="border-bottom-2">Time</th>
+                                    <th class="border-bottom-2">Status</th>
+                                    <th class="border-bottom-2">Consultation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if appointments %}
+                                    {% for app in appointments %}
+                                        <tr style="border-color: var(--border-light);">
+                                            <td class="fw-semibold">Dr. {{ app.doctor.name }}</td>
+                                            <td>{{ app.appointment_date }}</td>
+                                            <td>{{ app.appointment_time }}</td>
+                                            <td>
+                                                <span class="badge {% if app.status == 'approved' %}bg-success{% elif app.status == 'pending' %}bg-warning{% else %}bg-secondary{% endif %} px-2.5 py-1.5" style="border-radius: 6px;">
+                                                    {{ app.status|capfirst }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if app.status == 'approved' and app.telemedicine_link %}
+                                                    <a href="{% url 'telemedicine_consultation' app.id %}" class="btn btn-sm btn-outline-info py-1.5 px-3" style="border-radius: 8px; font-weight: 600;">
+                                                        <i class="fa-solid fa-video me-1"></i> Start Call
+                                                    </a>
+                                                {% else %}
+                                                    <span class="text-muted small">Available upon approval</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">No appointments booked yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Prescriptions Card -->
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-3" style="font-family: var(--font-title);">Prescription & Medication History</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover border-secondary alignment-middle" style="--bs-table-bg: transparent; --bs-table-border-color: var(--border-light); --bs-table-color: var(--text-main); --bs-table-hover-color: var(--text-main);">
+                            <thead>
+                                <tr style="color: var(--text-muted);">
+                                    <th class="border-bottom-2">Doctor</th>
+                                    <th class="border-bottom-2">Specialty</th>
+                                    <th class="border-bottom-2">Issued Date</th>
+                                    <th class="border-bottom-2">Download</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if prescriptions %}
+                                    {% for pres in prescriptions %}
+                                        <tr style="border-color: var(--border-light);">
+                                            <td class="fw-semibold">Dr. {{ pres.appointment.doctor.name }}</td>
+                                            <td class="text-info fw-medium">{{ pres.appointment.doctor.specialization }}</td>
+                                            <td>{{ pres.created_at|date:"M d, Y" }}</td>
+                                            <td>
+                                                <a href="{% url 'download_prescription' pres.id %}" class="btn btn-sm btn-outline-success py-1.5 px-3" style="border-radius: 8px; font-weight: 600;">
+                                                    <i class="fa-solid fa-download me-1"></i> Download PDF
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">No prescriptions found.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Import chatbot.js specifically -->
+<script src="{% static 'js/chatbot.js' %}"></script>
+{% endblock %}

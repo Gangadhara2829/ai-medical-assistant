@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Book Consultation - HealthAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="row g-4">
+        <!-- Booking form card -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h3 class="mb-3" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-regular fa-calendar-check text-success me-2"></i>Book Doctor Appointment</h3>
+                <p class="text-muted mb-4">Select an available doctor, designate date/time slots, and describe consultation requirements.</p>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-main small mb-2" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text text-muted" style="font-size: 0.8rem;">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger mt-1" style="font-size: 0.85rem;">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-primary-gradient w-100 py-3 mt-3">
+                        <i class="fa-regular fa-calendar-plus me-1"></i> Submit Booking Request
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Doctor Specialization Directory list -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h4 class="mb-3" style="font-weight: 700; font-family: var(--font-title);"><i class="fa-solid fa-user-doctor text-info me-2"></i>Medical Specialists</h4>
+                <p class="text-muted mb-4">View specialized doctors, check their consultations hours, and locate their affiliated hospitals.</p>
+                
+                <div class="d-flex flex-column gap-3">
+                    {% if doctors %}
+                        {% for doc in doctors %}
+                            <div class="glass-card p-3.5 d-flex justify-content-between align-items-center hover-lift" style="background-color: rgba(255, 255, 255, 0.02); border: 1.5px solid var(--border-light);">
+                                <div>
+                                    <h5 class="fw-bold mb-1" style="font-family: var(--font-title);">Dr. {{ doc.name }}</h5>
+                                    <p class="small text-teal-400 mb-1" style="color: #0ea5e9; font-weight: 600;">{{ doc.specialization }} ({{ doc.qualification }})</p>
+                                    <p class="small text-muted mb-1"><i class="fa-solid fa-hospital me-1"></i> {{ doc.hospital }}</p>
+                                    <p class="small text-muted mb-0" style="font-size: 0.8rem;"><i class="fa-regular fa-clock me-1"></i> {{ doc.available_days }} | {{ doc.available_time_start|time:"H:i" }} - {{ doc.available_time_end|time:"H:i" }}</p>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-warning mb-1" style="font-weight: 700; font-size: 1.15rem;">
+                                        {{ doc.rating|default:"0.0" }}★
+                                    </div>
+                                    <span class="badge bg-success-subtle text-success py-2 px-3 fw-bold" style="border-radius: 8px; font-size: 0.8rem;">
+                                        ${{ doc.consultation_fee }} Fee
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-user-slash fs-1 mb-3 opacity-25"></i>
+                            <p class="small">No doctors pre-configured. Register doctor profiles to populate this list.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
