@@ -2,6 +2,9 @@
 
 An AI-powered clinic portal built using Django, Django REST Framework (DRF), MySQL, Scikit-Learn, Bootstrap 5, and JavaScript.
 
+**Live Demo:** [https://ai-medical-assistant-pi.vercel.app](https://ai-medical-assistant-pi.vercel.app)
+
+
 ## Features
 
 1. **AI Disease Prediction Pipeline**: Fits Logistic Regression, Random Forest, and Decision Tree on symptom indicators (Fever, Cough, Headache, etc.). Serializes joblib models and computes confidence scores for top 3 matching diagnoses.
